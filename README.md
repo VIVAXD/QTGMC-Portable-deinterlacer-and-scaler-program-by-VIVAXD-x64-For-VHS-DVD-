@@ -2,6 +2,23 @@
 
 **A Windows x64 video-processing script by VIVAXD** that combines VapourSynth, QTGMC (through `vs-jetpack` / `QTempGaussMC`), FFmpeg, and FFMS2 to deinterlace, inverse-telecine, resize, and encode video.
 
+## Screenshots
+
+![Screenshot 1](<screenshots/Screenshot 1.png>)
+
+![Screenshot 2](<screenshots/Screenshot 2.png>)
+
+![Screenshot 3](<screenshots/Screenshot 3.png>)
+
+![Screenshot 4](<screenshots/Screenshot 4.png>)
+
+![Screenshot 5](<screenshots/Screenshot 5.png>)
+
+![Screenshot 6](<screenshots/Screenshot 6.png>)
+
+
+
+
 The script is designed around DVD/digital and VHS workflows. It uses Windows file dialogs to choose input and output files, then guides you through processing options in the console.
 
 > **Platform:** Windows x64. The script uses Windows-specific APIs, PowerShell file dialogs, and bundled `.exe` tools.
