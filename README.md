@@ -4,17 +4,15 @@
 
 ## Screenshots
 
-![Screenshot 1](<screenshots/Screenshot 1.png>)
+<p align="center">
+  <img src="screenshots/Screenshot 1.png" width="48%" />
+  <img src="screenshots/Screenshot 4.png" width="48%" />
+</p>
 
-![Screenshot 2](<screenshots/Screenshot 2.png>)
-
-![Screenshot 3](<screenshots/Screenshot 3.png>)
-
-![Screenshot 4](<screenshots/Screenshot 4.png>)
-
-![Screenshot 5](<screenshots/Screenshot 5.png>)
-
-![Screenshot 6](<screenshots/Screenshot 6.png>)
+<p align="center">
+  <img src="screenshots/Screenshot 5.png" width="48%" />
+  <img src="screenshots/Screenshot 6.png" width="48%" />
+</p>
 
 
 
