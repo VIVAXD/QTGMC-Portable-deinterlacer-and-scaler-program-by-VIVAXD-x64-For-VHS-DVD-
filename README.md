@@ -69,40 +69,22 @@ Resizing uses VapourSynth's `Spline36` resizer. For HD output, the script target
 
 Download the portable release archive from the project's **GitHub Releases** page:
 
-**[Open the Releases page](../../releases)**
+**[Open the Releases page](https://github.com/VIVAXD/QTGMC-Portable-deinterlacer-and-scaler-program-by-VIVAXD-x64-For-VHS-DVD-/releases)**
 
 Choose the latest release and download its archive from the release assets.
 
 ## Requirements
 
-This is a portable Windows x64 package rather than a standalone `render.py` file. The script expects its supporting runtime and tools to be present alongside it.
+- **Windows 10 or 11, 64-bit**
+- **CPU with AVX2 instruction set support** (Intel 4th-gen Haswell or newer, AMD FX / Zen or newer) — required for QTGMC deinterlacing. The IVTC and scale-only paths may still work on CPUs without AVX2.
 
-The code references the following components:
-
-- VapourSynth portable runtime, including `vspipe.exe`
-- VapourSynth `ffms2` source plugin
-- `vsdeinterlace` with the `QTempGaussMC` implementation
-- `vs-jetpack` / QTempGaussMC components
-- FFmpeg (`ffmpeg.exe`)
-- FFprobe (`ffprobe.exe`)
-- Python package `tqdm`
-- The project's `detect.py` helper module
-- TIVTC plugin (`TFM` / `TDecimate`) if using inverse telecine
-
-The release archive should retain the folder structure expected by the script, including `vapoursynth-portable`, and the required executable and helper files. The script also checks for an optional `_deps` folder on startup.
-
-### Important
-
-- Run the program on **64-bit Windows**.
-- Do not extract or run only `render.py`; it imports `detect` and `vapoursynth` and expects the portable tools and plugins described above.
-- TIVTC is needed only for the inverse-telecine option.
-- QTGMC processing requires the `vsdeinterlace` / `QTempGaussMC` components.
+Everything else (Python runtime, VapourSynth, FFmpeg, plugins) is bundled in the portable package. No installation is needed.
 
 ## How to use
 
 1. Download the latest release archive.
 2. Extract the entire archive, keeping its folder structure intact.
-3. Run the provided launcher or the intended entry point for the package. If the archive does not include a launcher, run `render.py` using the Python runtime supplied with the portable package.
+3. Run the `.bat` launcher in the main folder. It starts the bundled Python interpreter from `vapoursynth-portable` and opens `render.py`.
 4. In the file dialog, select the source video.
 5. Choose the output filename and container (`.mkv`, `.AVI`, or `.mp4`).
 6. Answer the console prompts to configure the processing workflow.
@@ -129,7 +111,6 @@ During setup, the script can prompt for:
 13. Advanced QTGMC parameters.
 14. Color-matrix override when the detected matrix appears inconsistent with PAL/NTSC selection.
 15. Audio-track selection when multiple tracks are present.
-16. Verbose FFmpeg output.
 
 ### QTGMC advanced parameters
 
@@ -150,37 +131,38 @@ These are the defaults defined in `render.py`; they can be changed in the intera
 
 ## Notes and limitations
 
-- The input dialog's listed extensions are AVI, MKV, MP4, M2TS, MPG, and MPEG.
-- QTGMC is offered for the supported undoubled PAL/NTSC source-rate paths in the script. For PAL 25 fps material, the prompt lets you choose the 25 fps film/animation path or native 50 fps output.
-- For candidate 29.97/59.94 fps material, the script asks whether the source is 24 fps film/animation telecined to 29.97 fps. If IVTC is selected, it uses TFM followed by TDecimate to produce 23.976 fps.
-- The script does not select QTGMC and IVTC together.
-- The generated QTGMC VapourSynth script calls `.deinterlace(..., tff=True)`.
-- The source code shown identifies `render.py` as version **9.4**.
+- Not all prompts appear for every source. The script skips options that are not applicable based on the detected frame rate, source type, and processing path selected.
+- QTGMC is offered for 25 fps (PAL) or 29.97 fps (NTSC) sources. For PAL 25 fps material, you can choose the 25 fps film/animation path or native 50 fps output.
+- For 29.97/59.94 fps material, the script asks whether it is 24 fps film/animation telecined to 29.97 fps. If IVTC is selected, it uses TFM + TDecimate to produce 23.976 fps.
+- QTGMC and IVTC cannot be used together.
+  - IVTC reverses 3:2 pulldown on telecined (originally progressive) content by removing duplicate fields.
+  - QTGMC reconstructs progressive frames from truly interlaced content using motion compensation.
+  - Telecined material has no genuine interlacing to deinterlace, and interlaced material has no pulldown pattern to reverse.
 
 ## Troubleshooting
 
-### The program says `No module named detect`
+### The program crashes and the window closes immediately
 
-Make sure `detect.py` is included in the extracted package and is in the same directory as `render.py`.
+To pause the program and see the reason for the crash, open `run.bat` with Notepad and remove `REM ` before the `pause` line, then save and run again. The window will stay open after the error so you can read the message.
 
-### VapourSynth or `vspipe.exe` cannot be found
+### QTGMC crashes or the program exits with an "Illegal instruction" error
 
-Check that the `vapoursynth-portable` folder is present next to `render.py` and that the archive was fully extracted.
+The QTGMC / QTempGaussMC deinterlacing pipeline uses **AVX2** CPU instructions for SIMD-accelerated motion compensation. Your processor must natively support AVX2 (Intel Haswell / 4th-gen or newer, AMD Excavator / FX or newer, or later).
 
-### Inverse telecine is unavailable
+To verify:
 
-Install/include the VapourSynth TIVTC plugin providing `TFM` and `TDecimate`, or rerun and do not select the inverse-telecine workflow.
+1. Download [CPU-Z](https://www.cpuid.com/softwares/cpu-z.html) (portable, no install needed).
+2. Open the **CPU** tab and look at the **Instructions** line.
+3. You must see **AVX2** listed. If only AVX (or less) is shown, the CPU cannot run QTGMC.
 
-### A required FFmpeg executable is missing
-
-Check that `ffmpeg.exe` and `ffprobe.exe` are present in the package location expected by the script.
+If your CPU lacks AVX2, QTGMC deinterlacing will not work on this system. The non-QTGMC paths (scale-only, IVTC) may still function.
 
 ## Credits and components
 
 This project builds on:
 
 - [VapourSynth](http://www.vapoursynth.com/)
-- [vs-jetpack / QTempGaussMC](https://github.com/)
+- [vs-jetpack / QTempGaussMC](https://github.com/Jaded-Encoding-Thaumaturgy/vs-jetpack)
 - [FFmpeg](https://ffmpeg.org/)
 - FFMS2
 
@@ -191,4 +173,4 @@ Contact: VIVAXD@inbox.lv
 
 ## License
 
-No license information is specified in the supplied source file. Check with the author before reusing, modifying, or redistributing the code.
+No license information is specified in the supplied source file. Check with the author before reusing, modifying, or redistributing the code.   
