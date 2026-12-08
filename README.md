@@ -1,6 +1,6 @@
 # QTGMC Portable Deinterlacer
 
-**A Windows x64 video-processing script by VIVAXD** that combines VapourSynth, QTGMC (through `vs-jetpack` / `QTempGaussMC`), FFmpeg, and FFMS2 to deinterlace, inverse-telecine, resize, and encode video.
+**A Windows x64 video-processing script by VIVAXD** that combines VapourSynth, QTGMC (through `vs-jetpack` / `QTempGaussMC`), FFmpeg, and FFMS2 to deinterlace, inverse-telecine, denoise, resize, and encode video.
 
 ## Screenshots
 
@@ -28,6 +28,7 @@ The script is designed around DVD/digital and VHS workflows. It uses Windows fil
 - **QTGMC deinterlacing** using the `QTempGaussMC` interface from `vsdeinterlace`.
 - PAL and NTSC workflow selection, with source frame-rate probing and manual override.
 - Optional **3:2 pulldown / inverse telecine (IVTC)** using VapourSynth TIVTC (`TFM` and `TDecimate`). IVTC and QTGMC are separate processing paths.
+- Optional **denoising** with GPU (BM3DCUDA, DFTTest2) or CPU (BM3D CPU, SangNom) backends, auto-detected at startup. Supports a user-set noise strength (sigma), optional SangNom chroma cleanup, and optional pre-denoise (HaVSFunc + TemporalSoft) before QTGMC.
 - Optional trimming by start and end time.
 - Playback-speed changes, including reverse playback, with corresponding audio tempo/reverse processing.
 - Output frame-rate override.
@@ -39,6 +40,26 @@ The script is designed around DVD/digital and VHS workflows. It uses Windows fil
 - VHS blanking crop: when the detected source width is 720 pixels, the script crops 8 pixels from each side.
 - Optional masking of tape-switching noise at the bottom of VHS footage with black.
 - Aspect-ratio metadata selection when keeping the source resolution.
+
+### Denoising
+
+The script auto-detects available GPU hardware (NVIDIA via `nvidia-smi`, OpenCL via `clinfo`) and presents the installed denoiser plugins:
+
+| Denoiser | Backend | Notes |
+|---|---|---|
+| BM3DCUDA | GPU (NVIDIA) | Best quality, fastest |
+| DFTTest2 | GPU (NVIDIA) | Frequency-domain, good for grain |
+| BM3D CPU | CPU | Fallback, no GPU needed |
+| SangNom | CPU | Gentle anti-alias / chroma smooth |
+| None | — | Skip denoising |
+
+A recommended denoiser is pre-selected based on detected hardware. When a denoiser is active, the script also offers:
+
+- **Noise strength (sigma)** — user-settable, default 2.0.
+- **SangNom chroma cleanup** — optional additional chroma smoothing on top of the chosen denoiser.
+- **Pre-denoise before QTGMC** — optional HaVSFunc + TemporalSoft pass applied before deinterlacing.
+
+Denoiser selection and parameters are written to the output file's metadata comment.
 
 ### Resizing and aspect ratio
 
@@ -77,6 +98,7 @@ Choose the latest release and download its archive from the release assets.
 
 - **Windows 10 or 11, 64-bit**
 - **CPU with AVX2 instruction set support** (Intel 4th-gen Haswell or newer, AMD FX / Zen or newer) — required for QTGMC deinterlacing. The IVTC and scale-only paths may still work on CPUs without AVX2.
+- **Optional: NVIDIA GPU with CUDA** — required for BM3DCUDA and DFTTest2 denoisers. CPU-based denoisers (BM3D CPU, SangNom) work without a GPU.
 
 Everything else (Python runtime, VapourSynth, FFmpeg, plugins) is bundled in the portable package. No installation is needed.
 
@@ -102,15 +124,17 @@ During setup, the script can prompt for:
 4. PAL or NTSC handling for non-standard frame rates.
 5. QTGMC deinterlacing, where applicable.
 6. DVD/digital or VHS source type.
-7. VHS bottom-edge noise masking.
+7. VHS blanking crop and bottom-edge noise masking.
 8. Optional trim range.
 9. Output resolution.
 10. Aspect ratio when retaining source resolution.
 11. x264 CRF quality.
 12. Audio sample rate.
 13. Advanced QTGMC parameters.
-14. Color-matrix override when the detected matrix appears inconsistent with PAL/NTSC selection.
-15. Audio-track selection when multiple tracks are present.
+14. Denoising (auto-detect GPU, select denoiser, set sigma, optional chroma cleanup / pre-denoise).
+15. Color-matrix override when the detected matrix appears inconsistent with PAL/NTSC selection.
+16. Audio-track selection when multiple tracks are present.
+17. Show FFmpeg details (verbose output) during rendering.
 
 ### QTGMC advanced parameters
 
@@ -138,6 +162,7 @@ These are the defaults defined in `render.py`; they can be changed in the intera
   - IVTC reverses 3:2 pulldown on telecined (originally progressive) content by removing duplicate fields.
   - QTGMC reconstructs progressive frames from truly interlaced content using motion compensation.
   - Telecined material has no genuine interlacing to deinterlace, and interlaced material has no pulldown pattern to reverse.
+- Denoising is independent of the deinterlace/IVTC path. It can be applied on its own (scale-only mode) or combined with QTGMC. When combined, the denoiser runs after QTGMC (post-denoise) unless pre-denoise is also enabled.
 
 ## Troubleshooting
 
